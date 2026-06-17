@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "prospect": "tsx src/scripts/prospect.ts"
+    "prospect": "tsx src/scripts/prospect.ts",
+    "blog-images": "tsx src/scripts/blog-images.ts"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.7",

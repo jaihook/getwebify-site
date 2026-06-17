@@ -14,6 +14,17 @@ export const post = defineType({
     }),
     defineField({ name: 'excerpt', type: 'text', rows: 3 }),
     defineField({ name: 'coverImage', type: 'image', options: { hotspot: true } }),
+    defineField({
+      name: 'coverImageCredit',
+      title: 'Cover image credit',
+      type: 'object',
+      description: 'Auto-filled by the blog-images script. Photographer attribution.',
+      fields: [
+        defineField({ name: 'photographer', type: 'string' }),
+        defineField({ name: 'photographerUrl', type: 'url' }),
+        defineField({ name: 'source', type: 'string' }),
+      ],
+    }),
     defineField({ name: 'publishedAt', type: 'datetime' }),
     defineField({ name: 'author', type: 'reference', to: [{ type: 'author' }] }),
     defineField({

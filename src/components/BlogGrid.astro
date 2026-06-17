@@ -1,4 +1,6 @@
 ---
+import { urlFor } from '../lib/sanity';
+
 interface Post {
   title: string;
   slug: { current: string };
@@ -32,7 +34,7 @@ function fmtDate(iso?: string) {
         ]}>
           {post.coverImage ? (
             <img
-              src={`https://cdn.sanity.io/images/sbz22i1p/production/${post.coverImage.asset._ref.replace('image-', '').replace('-jpg', '.jpg').replace('-png', '.png').replace('-webp', '.webp')}`}
+              src={urlFor(post.coverImage).width(featured && i === 0 ? 1400 : 800).height(featured && i === 0 ? 600 : 450).fit('crop').auto('format').url()}
               alt={post.title}
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
@@ -56,6 +57,7 @@ const GA_ID = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     />
 
     <meta name="generator" content={Astro.generator} />
+    <ClientRouter />
 
     {GA_ID && <script type="text/plain" data-cookieconsent="statistics" async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>}
     {GA_ID && (
@@ -78,11 +80,63 @@ const GA_ID = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     <WhatsAppButton />
 
     <script>
-      const observer = new IntersectionObserver(
-        (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('visible')),
-        { threshold: 0.1 }
-      );
-      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      function initMotion() {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Scroll reveals (.reveal + .reveal-mask)
+        const observer = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('visible');
+                observer.unobserve(e.target);
+              }
+            }),
+          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+        );
+        document.querySelectorAll('.reveal, .reveal-mask').forEach((el) => {
+          if (reduce) el.classList.add('visible');
+          else observer.observe(el);
+        });
+
+        // Animated counters ([data-count])
+        const countEls = document.querySelectorAll('[data-count]');
+        const countObs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const el = e.target as HTMLElement;
+            countObs.unobserve(el);
+            const target = parseFloat(el.dataset.count || '0');
+            const suffix = el.dataset.suffix || '';
+            if (reduce) { el.textContent = target + suffix; return; }
+            const dur = 1400;
+            const start = performance.now();
+            const tick = (now: number) => {
+              const p = Math.min((now - start) / dur, 1);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = Math.round(target * eased) + suffix;
+              if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          });
+        }, { threshold: 0.5 });
+        countEls.forEach((el) => countObs.observe(el));
+
+        // Magnetic lift buttons ([data-magnetic])
+        if (!reduce) {
+          document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+            el.addEventListener('mousemove', (ev) => {
+              const r = el.getBoundingClientRect();
+              const x = (ev.clientX - r.left - r.width / 2) * 0.25;
+              const y = (ev.clientY - r.top - r.height / 2) * 0.25;
+              el.style.transform = `translate(${x}px, ${y}px)`;
+            });
+            el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+          });
+        }
+      }
+      initMotion();
+      document.addEventListener('astro:page-load', initMotion);
     </script>
   </body>
 </html>

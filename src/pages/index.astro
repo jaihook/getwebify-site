@@ -16,6 +16,14 @@ const [services, posts, reviews, settings] = await Promise.all([
 const featuredReviews = reviews.filter((r: any) => r.featured).slice(0, 3);
 const latestPosts = posts.slice(0, 3);
 const waNumber = settings?.whatsapp ?? '447446508333';
+
+const marquee = ['Web Design', 'SEO', 'Branding', 'E-commerce', 'Lead Capture', 'Copywriting', 'Hosting', 'Maintenance'];
+const stats = [
+  { count: 3, suffix: '-day', label: 'Average build turnaround' },
+  { count: 100, suffix: '%', label: 'UK-based, no outsourcing' },
+  { count: 499, suffix: '+', label: 'Projects start from £499' },
+  { count: 24, suffix: 'h', label: 'We reply within' },
+];
 ---
 
 <BaseLayout
@@ -36,23 +44,121 @@ const waNumber = settings?.whatsapp ?? '447446508333';
 
   <Hero
     headline={`We build websites\nthat win you\n*business.*`}
-    subline={settings?.tagline ?? 'UK web agency helping small businesses get found, look great, and convert visitors into clients.'}
+    subline={settings?.tagline ?? 'A UK web studio that designs, builds and runs the website — and now the platform — your business grows on.'}
     ctaPrimary={{ label: 'Start a project', href: '/contact' }}
     ctaSecondary={{ label: 'See our work', href: '/work' }}
   />
 
+  <span id="main-scroll"></span>
+
+  <!-- Manifesto band -->
+  <section class="bg-ink text-cream py-24 md:py-36 px-6 md:px-10">
+    <div class="max-w-[1100px] mx-auto">
+      <p class="reveal-mask font-display leading-[1.15] text-cream"
+         style="font-size: clamp(1.6rem, 4.2vw, 3.1rem); font-variation-settings: 'opsz' 72, 'wght' 360">
+        Most small businesses lose customers to a slow, dated website.
+        We fix that — then give you the <span class="italic text-terracotta">tools to onboard and talk to them</span> in one place.
+      </p>
+    </div>
+  </section>
+
+  <!-- Capabilities -->
   {services.length > 0 && (
-    <section aria-label="Services" class="py-20 md:py-32 px-6 md:px-10 max-w-[1200px] mx-auto">
-      <h2 class="font-display text-3xl md:text-4xl mb-2" style="font-variation-settings: 'opsz' 72">What we do</h2>
+    <section aria-label="Capabilities" class="py-24 md:py-36 px-6 md:px-10 max-w-[1200px] mx-auto">
+      <div class="reveal-mask flex items-baseline justify-between mb-2">
+        <h2 class="font-display text-3xl md:text-5xl" style="font-variation-settings: 'opsz' 144">Capabilities</h2>
+        <span class="font-body text-xs uppercase tracking-[0.18em] text-muted hidden sm:block">What we do</span>
+      </div>
       <hr class="border-rule mb-12" />
       <ServiceCards services={services} />
     </section>
   )}
 
+  <!-- Capability marquee -->
+  <section aria-hidden="true" class="border-y border-rule py-6 overflow-hidden marquee-wrap">
+    <div class="marquee">
+      {[...marquee, ...marquee].map((m) => (
+        <span class="font-display text-2xl md:text-4xl text-ink/25 whitespace-nowrap flex items-center gap-16"
+              style="font-variation-settings: 'opsz' 72">
+          {m}<span class="text-terracotta/40">✦</span>
+        </span>
+      ))}
+    </div>
+  </section>
+
+  <!-- Product teaser: the platform -->
+  <section class="mesh-bg grain relative py-24 md:py-36 px-6 md:px-10 overflow-hidden">
+    <div class="max-w-[1200px] mx-auto grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+      <div class="reveal-mask">
+        <p class="font-body text-xs uppercase tracking-[0.2em] text-terracotta mb-5">New · The Getwebify platform</p>
+        <h2 class="font-display text-4xl md:text-6xl leading-[1.02] mb-6" style="font-variation-settings: 'opsz' 144">
+          Onboard customers and message them — <span class="italic text-terracotta">through your own site.</span>
+        </h2>
+        <p class="font-body text-lg text-ink/70 leading-relaxed mb-8 max-w-xl">
+          Not just a brochure. Your website becomes a workspace: send clients a branded onboarding link,
+          collect everything you need, then keep the whole conversation in one tidy thread.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="/contact" data-magnetic class="btn-lift bg-terracotta text-cream font-body font-medium px-8 py-4 rounded-full inline-flex items-center gap-2">
+            Request early access <span aria-hidden="true">→</span>
+          </a>
+          <a href="/work" class="btn-lift border border-ink/25 hover:border-ink font-body font-medium px-8 py-4 rounded-full transition-colors">
+            See how it works
+          </a>
+        </div>
+      </div>
+
+      <!-- Stylised product mock -->
+      <div class="reveal-mask reveal-d2">
+        <div class="bg-cream border border-rule rounded-2xl shadow-[0_30px_60px_-30px_rgba(20,18,16,0.35)] overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-rule bg-ink/[0.02]">
+            <span class="w-2.5 h-2.5 rounded-full bg-terracotta/60"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-forest/40"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-muted/40"></span>
+            <span class="ml-2 font-body text-xs text-muted">yourbusiness.getwebify.uk</span>
+          </div>
+          <div class="p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-forest text-cream flex items-center justify-center font-body text-xs shrink-0">JD</span>
+              <div class="bg-rule/40 rounded-2xl rounded-tl-sm px-4 py-2.5 font-body text-sm text-ink/80 max-w-[80%]">
+                Hi! I've just finished onboarding — here are my brand colours and logo. 🎨
+              </div>
+            </div>
+            <div class="flex items-start gap-3 flex-row-reverse">
+              <span class="w-8 h-8 rounded-full bg-terracotta text-cream flex items-center justify-center font-body text-xs shrink-0">You</span>
+              <div class="bg-ink text-cream rounded-2xl rounded-tr-sm px-4 py-2.5 font-body text-sm max-w-[80%]">
+                Perfect — got them. First draft of your homepage lands Thursday. ✨
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <div class="flex-1 border border-rule rounded-full px-4 py-2 font-body text-sm text-muted">Write a message…</div>
+              <span class="w-9 h-9 rounded-full bg-terracotta text-cream flex items-center justify-center">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof stats -->
+  <section aria-label="By the numbers" class="bg-forest text-cream py-20 md:py-28 px-6 md:px-10">
+    <div class="max-w-[1200px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-10">
+      {stats.map((s) => (
+        <div class="reveal-mask">
+          <div class="font-display text-4xl md:text-6xl mb-2" style="font-variation-settings: 'opsz' 144">
+            <span data-count={s.count} data-suffix={s.suffix}>0{s.suffix}</span>
+          </div>
+          <p class="font-body text-sm text-cream/70 leading-snug">{s.label}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Latest thinking -->
   {latestPosts.length > 0 && (
-    <section aria-label="Latest posts" class="py-20 md:py-32 px-6 md:px-10 max-w-[1200px] mx-auto border-t border-rule">
-      <div class="flex items-baseline justify-between mb-2">
-        <h2 class="font-display text-3xl md:text-4xl" style="font-variation-settings: 'opsz' 72">Latest thinking</h2>
+    <section aria-label="Latest posts" class="py-24 md:py-36 px-6 md:px-10 max-w-[1200px] mx-auto">
+      <div class="reveal-mask flex items-baseline justify-between mb-2">
+        <h2 class="font-display text-3xl md:text-5xl" style="font-variation-settings: 'opsz' 144">Latest thinking</h2>
         <a href="/blog" class="font-body text-sm text-terracotta nav-link">All posts →</a>
       </div>
       <hr class="border-rule mb-12" />
@@ -60,10 +166,11 @@ const waNumber = settings?.whatsapp ?? '447446508333';
     </section>
   )}
 
+  <!-- Reviews -->
   {featuredReviews.length > 0 && (
-    <section aria-label="Client reviews" class="py-20 md:py-32 bg-ink text-cream px-6 md:px-10">
+    <section aria-label="Client reviews" class="py-24 md:py-36 bg-ink text-cream px-6 md:px-10">
       <div class="max-w-[1200px] mx-auto">
-        <h2 class="font-display text-3xl md:text-4xl mb-2 text-cream" style="font-variation-settings: 'opsz' 72">What clients say</h2>
+        <h2 class="reveal-mask font-display text-3xl md:text-5xl mb-2 text-cream" style="font-variation-settings: 'opsz' 144">What clients say</h2>
         <hr class="border-cream/20 mb-12" />
         <div class="grid md:grid-cols-3 gap-8">
           {featuredReviews.map((r: any) => (
@@ -82,21 +189,26 @@ const waNumber = settings?.whatsapp ?? '447446508333';
     </section>
   )}
 
-  <section class="py-20 md:py-32 px-6 md:px-10 max-w-[1200px] mx-auto text-center">
-    <h2 class="font-display text-3xl md:text-5xl mb-6" style="font-variation-settings: 'opsz' 72">Ready to get started?</h2>
-    <p class="font-body text-muted max-w-md mx-auto mb-10">Tell us about your project. We'll get back to you within one business day.</p>
-    <div class="flex flex-wrap gap-4 justify-center">
-      <a href="/contact" class="bg-terracotta text-cream font-body font-medium px-8 py-4 rounded-full hover:-translate-y-0.5 transition-all">
-        Get a free quote →
-      </a>
-      <a
-        href={`https://wa.me/${waNumber}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="border border-rule font-body font-medium px-8 py-4 rounded-full hover:border-terracotta hover:text-terracotta transition-all"
-      >
-        WhatsApp us
-      </a>
+  <!-- Big CTA -->
+  <section class="mesh-bg grain relative py-28 md:py-40 px-6 md:px-10 text-center overflow-hidden">
+    <div class="max-w-[820px] mx-auto reveal-mask">
+      <h2 class="font-display text-4xl md:text-7xl mb-6 leading-[1.02]" style="font-variation-settings: 'opsz' 144">
+        Let's build something <span class="italic text-terracotta">worth visiting.</span>
+      </h2>
+      <p class="font-body text-lg text-ink/70 max-w-md mx-auto mb-10">Tell us about your project. We'll get back to you within one business day.</p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="/contact" data-magnetic class="btn-lift bg-ink text-cream font-body font-medium px-8 py-4 rounded-full">
+          Get a free quote →
+        </a>
+        <a
+          href={`https://wa.me/${waNumber}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-lift border border-ink/25 hover:border-ink font-body font-medium px-8 py-4 rounded-full transition-colors"
+        >
+          WhatsApp us
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>

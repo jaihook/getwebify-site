@@ -23,14 +23,14 @@ export function urlFor(source: SanityImageSource) {
 
 export const POSTS_QUERY = defineQuery(
   `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
-    _id, title, slug, excerpt, publishedAt, coverImage, hasAffiliates,
+    _id, title, slug, excerpt, publishedAt, coverImage, coverImageCredit, hasAffiliates,
     "author": author->{ name, image }
   }`
 );
 
 export const POST_QUERY = defineQuery(
   `*[_type == "post" && slug.current == $slug][0] {
-    _id, title, slug, excerpt, publishedAt, coverImage, body, hasAffiliates, seoMeta,
+    _id, title, slug, excerpt, publishedAt, coverImage, coverImageCredit, body, hasAffiliates, seoMeta,
     "author": author->{ name, image },
     "affiliateProducts": affiliateProducts[]->{ _id, name, description, logo, affiliateUrl, category }
   }`
