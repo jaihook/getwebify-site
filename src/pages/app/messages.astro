@@ -1,0 +1,73 @@
+---
+export const prerender = false;
+
+import AppLayout from '../../layouts/AppLayout.astro';
+import Chat from '../../components/app/Chat.tsx';
+import { getOrgContext } from '../../lib/tenant';
+import { db, schema } from '../../lib/db';
+import { eq, and, desc } from 'drizzle-orm';
+
+const ctx = getOrgContext(Astro.locals);
+if (!ctx) return Astro.redirect('/app');
+
+const threads = await db
+  .select({
+    id: schema.threads.id,
+    subject: schema.threads.subject,
+    customerName: schema.customers.name,
+    createdAt: schema.threads.createdAt,
+  })
+  .from(schema.threads)
+  .leftJoin(schema.customers, eq(schema.customers.id, schema.threads.customerId))
+  .where(eq(schema.threads.orgId, ctx.orgId))
+  .orderBy(desc(schema.threads.createdAt));
+
+const selectedId = Astro.url.searchParams.get('thread') ?? threads[0]?.id ?? null;
+
+// Confirm the selected thread is owned by this org before rendering the chat.
+let activeThread = null;
+if (selectedId) {
+  const [t] = await db
+    .select()
+    .from(schema.threads)
+    .where(and(eq(schema.threads.id, selectedId), eq(schema.threads.orgId, ctx.orgId)))
+    .limit(1);
+  activeThread = t ?? null;
+}
+---
+
+<AppLayout title="Messages" active="messages">
+  <h1 class="font-display text-4xl mb-8" style="font-variation-settings: 'opsz' 144">Messages</h1>
+
+  {threads.length === 0 ? (
+    <div class="border border-rule rounded-xl p-10 text-center">
+      <p class="font-body text-muted">No conversations yet. They start when a customer completes onboarding.</p>
+      <a href="/app/onboarding" class="inline-block mt-4 font-body text-sm text-terracotta nav-link">Get your onboarding link →</a>
+    </div>
+  ) : (
+    <div class="grid md:grid-cols-[280px_1fr] gap-6">
+      <aside class="border border-rule rounded-xl overflow-hidden h-fit">
+        {threads.map((t) => (
+          <a
+            href={`/app/messages?thread=${t.id}`}
+            class:list={[
+              'block px-4 py-3 border-b border-rule last:border-0 transition-colors',
+              t.id === selectedId ? 'bg-ink/[0.04]' : 'hover:bg-ink/[0.02]',
+            ]}
+          >
+            <div class="font-body text-sm font-medium truncate">{t.customerName ?? 'Customer'}</div>
+            <div class="font-body text-xs text-muted truncate">{t.subject}</div>
+          </a>
+        ))}
+      </aside>
+
+      <div>
+        {activeThread ? (
+          <Chat client:load threadId={activeThread.id} />
+        ) : (
+          <div class="border border-rule rounded-xl p-10 text-center font-body text-muted">Select a conversation.</div>
+        )}
+      </div>
+    </div>
+  )}
+</AppLayout>

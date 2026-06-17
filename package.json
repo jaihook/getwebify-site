@@ -11,13 +11,18 @@
     "preview": "astro preview",
     "astro": "astro",
     "prospect": "tsx src/scripts/prospect.ts",
-    "blog-images": "tsx src/scripts/blog-images.ts"
+    "blog-images": "tsx src/scripts/blog-images.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.7",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^9.0.5",
+    "@clerk/astro": "^3.4.3",
     "@mendable/firecrawl-js": "^4.25.3",
+    "@neondatabase/serverless": "^1.1.0",
     "@sanity/astro": "^3.4.1",
     "@sanity/client": "^7.22.1",
     "@sanity/image-url": "^2.1.1",
@@ -27,6 +32,7 @@
     "@types/react-dom": "^19.2.3",
     "astro": "5.16.0",
     "astro-portabletext": "^0.11.4",
+    "drizzle-orm": "^0.45.2",
     "googleapis": "^173.0.0",
     "groq": "^6.0.0",
     "react": "^19.2.7",
@@ -37,5 +43,8 @@
     "styled-components": "^6.4.2",
     "tailwindcss": "^4.3.0",
     "vercel": "^54.12.2"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.10"
   }
 }

@@ -166,7 +166,23 @@ TURNSTILE_SECRET_KEY=              # Cloudflare dashboard — server-side only
 PUBLIC_TURNSTILE_SITE_KEY=         # Cloudflare dashboard — safe to expose in client
 PUBLIC_GA_MEASUREMENT_ID=G-F9DTSSKE1J  # GA4 — gated by Cookiebot consent
 FIRECRAWL_API_KEY=                 # app.firecrawl.dev — local only, not in Vercel
+UNSPLASH_ACCESS_KEY=               # unsplash.com/developers — local only (npm run blog-images)
+PUBLIC_CLERK_PUBLISHABLE_KEY=      # Clerk — platform auth (safe to expose)
+CLERK_SECRET_KEY=                  # Clerk — server-side only
+CLERK_WEBHOOK_SECRET=              # Clerk — org-sync webhook signing secret
+DATABASE_URL=                      # Neon Postgres connection string (platform DB)
+MAGIC_LINK_SECRET=                 # optional — HMAC secret for customer magic links (falls back to CLERK_SECRET_KEY)
 ```
+
+## Platform (multi-tenant SaaS)
+
+Beyond the marketing site, `/app` is a Clerk-gated, tenant-isolated product. Tenant = a Clerk **Organization**; every DB row carries `org_id` and all app queries scope by the `org_id` from the Clerk session (never client input).
+
+- **Auth**: `@clerk/astro` + `src/middleware.ts` (protects `/app`, `/api/messages`, `/api/customers`)
+- **DB**: Neon Postgres + Drizzle — `src/db/schema.ts` (`organizations`, `customers`, `threads`, `messages`, `onboarding_submissions`), client in `src/lib/db.ts`; `npm run db:generate` / `db:push`
+- **Onboarding**: public `/onboard/[orgSlug]` (Turnstile) → `POST /api/onboarding/submit` → creates customer + thread + brief
+- **Messaging**: tenant `/app/messages` (React island `Chat.tsx`, polling) ↔ customer via signed magic link `/c/[token]` (`src/lib/token.ts`); email via Resend
+- Public endpoints rate-limited via `src/lib/ratelimit.ts`; hybrid rendering = app/API routes set `export const prerender = false` (marketing stays static)
 
 ## Key Patterns
 

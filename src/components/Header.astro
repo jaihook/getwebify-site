@@ -31,12 +31,15 @@ const currentPath = Astro.url.pathname;
       ))}
     </ul>
 
-    <a
-      href="/contact"
-      class="hidden md:inline-flex items-center gap-2 bg-terracotta text-cream font-body text-sm font-medium px-5 py-2.5 rounded-full hover:-translate-y-0.5 transition-all"
-    >
-      Start a project
-    </a>
+    <div class="hidden md:flex items-center gap-5">
+      <a href="/sign-in" class="nav-link font-body text-sm font-medium text-ink/70 hover:text-ink transition-colors">Client login</a>
+      <a
+        href="/contact"
+        class="inline-flex items-center gap-2 bg-terracotta text-cream font-body text-sm font-medium px-5 py-2.5 rounded-full hover:-translate-y-0.5 transition-all"
+      >
+        Start a project
+      </a>
+    </div>
 
     <button
       id="nav-toggle"
@@ -63,6 +66,7 @@ const currentPath = Astro.url.pathname;
           <a href={href} class="text-ink/70 hover:text-ink transition-colors block py-1">{label}</a>
         </li>
       ))}
+      <li><a href="/sign-in" class="text-ink/70 hover:text-ink transition-colors block py-1">Client login</a></li>
       <li class="pt-2 border-t border-rule">
         <a href="/contact" class="bg-terracotta text-cream px-5 py-2.5 rounded-full inline-block hover:-translate-y-0.5 transition-all">
           Start a project

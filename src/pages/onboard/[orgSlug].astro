@@ -1,0 +1,78 @@
+---
+export const prerender = false;
+
+import '../../styles/global.css';
+import { getOrgBySlug } from '../../lib/tenant';
+
+const { orgSlug } = Astro.params;
+const org = orgSlug ? await getOrgBySlug(orgSlug) : null;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{org ? `Onboard with ${org.name}` : 'Onboarding'} — Getwebify</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    {siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  </head>
+  <body class="bg-cream text-ink min-h-screen mesh-bg grain">
+    {!org ? (
+      <div class="max-w-md mx-auto py-32 px-6 text-center">
+        <h1 class="font-display text-3xl mb-3" style="font-variation-settings: 'opsz' 144">Link not found</h1>
+        <p class="font-body text-muted">This onboarding link isn't active. Please check with the business that sent it.</p>
+      </div>
+    ) : (
+      <div class="max-w-xl mx-auto py-20 px-6">
+        <p class="font-body text-xs uppercase tracking-[0.2em] text-terracotta mb-4">Onboarding · {org.name}</p>
+        <h1 class="font-display text-4xl md:text-5xl mb-3 leading-tight" style="font-variation-settings: 'opsz' 144">
+          Let's get you set up.
+        </h1>
+        <p class="font-body text-ink/70 mb-10">Tell {org.name} a little about your project. It only takes a minute — they'll be in touch right here afterwards.</p>
+
+        <form method="POST" action="/api/onboarding/submit" class="space-y-5">
+          <input type="hidden" name="orgSlug" value={org.slug} />
+          <div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+
+          <div>
+            <label class="block font-body text-sm mb-1" for="name">Your name *</label>
+            <input id="name" name="name" required class="w-full border border-rule rounded-lg px-4 py-3 bg-cream font-body" />
+          </div>
+          <div>
+            <label class="block font-body text-sm mb-1" for="email">Email *</label>
+            <input id="email" name="email" type="email" required class="w-full border border-rule rounded-lg px-4 py-3 bg-cream font-body" />
+          </div>
+          <div>
+            <label class="block font-body text-sm mb-1" for="business">Business name</label>
+            <input id="business" name="business" class="w-full border border-rule rounded-lg px-4 py-3 bg-cream font-body" />
+          </div>
+          <div>
+            <label class="block font-body text-sm mb-1" for="projectType">What do you need?</label>
+            <select id="projectType" name="projectType" class="w-full border border-rule rounded-lg px-4 py-3 bg-cream font-body">
+              <option>New website</option>
+              <option>Redesign</option>
+              <option>E-commerce</option>
+              <option>SEO / Marketing</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-body text-sm mb-1" for="message">Project details</label>
+            <textarea id="message" name="message" rows="4" class="w-full border border-rule rounded-lg px-4 py-3 bg-cream font-body"></textarea>
+          </div>
+
+          {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+
+          <button type="submit" class="btn-lift bg-ink text-cream font-body font-medium px-8 py-4 rounded-full w-full">
+            Send to {org.name} →
+          </button>
+        </form>
+      </div>
+    )}
+  </body>
+</html>

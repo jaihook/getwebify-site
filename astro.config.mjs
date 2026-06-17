@@ -6,6 +6,7 @@ import sanity from '@sanity/astro';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import vercel from '@astrojs/vercel';
+import clerk from '@clerk/astro';
 
 const { PUBLIC_SANITY_PROJECT_ID, PUBLIC_SANITY_DATASET } = loadEnv(
   process.env.NODE_ENV ?? 'development',
@@ -29,5 +30,6 @@ export default defineConfig({
     }),
     sitemap(),
     react(),
+    clerk(),
   ],
 });

@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import { UserButton, OrganizationSwitcher } from '@clerk/astro/components';
+
+interface Props {
+  title: string;
+  active?: 'dashboard' | 'customers' | 'messages' | 'onboarding';
+}
+const { title, active } = Astro.props;
+
+const nav = [
+  { key: 'dashboard', label: 'Dashboard', href: '/app' },
+  { key: 'customers', label: 'Customers', href: '/app/customers' },
+  { key: 'messages', label: 'Messages', href: '/app/messages' },
+  { key: 'onboarding', label: 'Onboarding', href: '/app/onboarding' },
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} — Getwebify</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-cream text-ink min-h-screen">
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur border-b border-rule">
+      <div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <a href="/app" class="font-display text-lg tracking-tight" style="font-variation-settings: 'opsz' 72, 'wght' 600">GETWEBIFY</a>
+          <span class="text-rule">·</span>
+          <OrganizationSwitcher
+            afterCreateOrganizationUrl="/app"
+            afterSelectOrganizationUrl="/app"
+          />
+        </div>
+        <UserButton />
+      </div>
+      <nav class="max-w-[1200px] mx-auto px-6 flex gap-6 -mt-px">
+        {nav.map((n) => (
+          <a
+            href={n.href}
+            class:list={[
+              'font-body text-sm py-3 border-b-2 transition-colors',
+              active === n.key ? 'border-terracotta text-ink' : 'border-transparent text-muted hover:text-ink',
+            ]}
+          >{n.label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main class="max-w-[1200px] mx-auto px-6 py-10">
+      <slot />
+    </main>
+  </body>
+</html>

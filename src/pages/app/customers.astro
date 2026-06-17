@@ -1,0 +1,62 @@
+---
+export const prerender = false;
+
+import AppLayout from '../../layouts/AppLayout.astro';
+import { getOrgContext } from '../../lib/tenant';
+import { db, schema } from '../../lib/db';
+import { eq, desc } from 'drizzle-orm';
+
+const ctx = getOrgContext(Astro.locals);
+if (!ctx) return Astro.redirect('/app');
+
+const rows = await db
+  .select({
+    id: schema.customers.id,
+    name: schema.customers.name,
+    email: schema.customers.email,
+    status: schema.customers.status,
+    createdAt: schema.customers.createdAt,
+    threadId: schema.threads.id,
+  })
+  .from(schema.customers)
+  .leftJoin(schema.threads, eq(schema.threads.customerId, schema.customers.id))
+  .where(eq(schema.customers.orgId, ctx.orgId))
+  .orderBy(desc(schema.customers.createdAt));
+---
+
+<AppLayout title="Customers" active="customers">
+  <h1 class="font-display text-4xl mb-8" style="font-variation-settings: 'opsz' 144">Customers</h1>
+
+  {rows.length === 0 ? (
+    <div class="border border-rule rounded-xl p-10 text-center">
+      <p class="font-body text-muted mb-2">No customers yet.</p>
+      <p class="font-body text-sm text-muted">Share your onboarding link to start collecting briefs.</p>
+      <a href="/app/onboarding" class="inline-block mt-4 font-body text-sm text-terracotta nav-link">Get your link →</a>
+    </div>
+  ) : (
+    <div class="border border-rule rounded-xl overflow-hidden">
+      <table class="w-full font-body text-sm">
+        <thead class="bg-ink/[0.03] text-muted text-xs uppercase tracking-wider">
+          <tr>
+            <th class="text-left px-5 py-3">Name</th>
+            <th class="text-left px-5 py-3">Email</th>
+            <th class="text-left px-5 py-3">Status</th>
+            <th class="text-right px-5 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-t border-rule">
+              <td class="px-5 py-3 font-medium">{r.name}</td>
+              <td class="px-5 py-3 text-muted">{r.email}</td>
+              <td class="px-5 py-3"><span class="inline-block bg-forest/10 text-forest text-xs px-2 py-0.5 rounded">{r.status}</span></td>
+              <td class="px-5 py-3 text-right">
+                {r.threadId && <a href={`/app/messages?thread=${r.threadId}`} class="text-terracotta nav-link">Message →</a>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AppLayout>

@@ -1,0 +1,66 @@
+---
+export const prerender = false;
+
+import AppLayout from '../../layouts/AppLayout.astro';
+import { getOrgContext } from '../../lib/tenant';
+import { db, schema } from '../../lib/db';
+import { eq, desc } from 'drizzle-orm';
+
+const ctx = getOrgContext(Astro.locals);
+if (!ctx) return Astro.redirect('/app');
+
+const onboardUrl = new URL(`/onboard/${ctx.orgSlug}`, Astro.site ?? Astro.url.origin).toString();
+
+const submissions = await db
+  .select()
+  .from(schema.onboardingSubmissions)
+  .where(eq(schema.onboardingSubmissions.orgId, ctx.orgId))
+  .orderBy(desc(schema.onboardingSubmissions.createdAt))
+  .limit(25);
+---
+
+<AppLayout title="Onboarding" active="onboarding">
+  <h1 class="font-display text-4xl mb-8" style="font-variation-settings: 'opsz' 144">Onboarding</h1>
+
+  <div class="border border-rule rounded-xl p-6 bg-ink/[0.02] mb-10">
+    <h2 class="font-display text-xl mb-2" style="font-variation-settings: 'opsz' 72">Share your link</h2>
+    <p class="font-body text-sm text-muted mb-4">Send this to customers. Each submission creates a customer and opens a conversation.</p>
+    <div class="flex flex-wrap gap-3 items-center">
+      <code id="link" class="flex-1 min-w-0 font-body text-sm bg-cream border border-rule rounded-lg px-4 py-3 break-all">{onboardUrl}</code>
+      <button data-copy={onboardUrl} class="btn-lift bg-ink text-cream font-body text-sm px-5 py-3 rounded-full">Copy</button>
+    </div>
+  </div>
+
+  <h2 class="font-display text-2xl mb-4" style="font-variation-settings: 'opsz' 72">Recent submissions</h2>
+  {submissions.length === 0 ? (
+    <p class="font-body text-muted">No submissions yet.</p>
+  ) : (
+    <div class="space-y-3">
+      {submissions.map((s) => {
+        const d = (s.data ?? {}) as any;
+        return (
+          <div class="border border-rule rounded-lg p-4">
+            <div class="flex items-baseline justify-between">
+              <span class="font-body font-medium">{d.name} · <span class="text-muted font-normal">{d.email}</span></span>
+              <span class="font-body text-xs text-muted">{new Date(s.createdAt).toLocaleDateString('en-GB')}</span>
+            </div>
+            {d.projectType && <p class="font-body text-sm text-terracotta mt-1">{d.projectType}</p>}
+            {d.message && <p class="font-body text-sm text-ink/70 mt-1 line-clamp-2">{d.message}</p>}
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        await navigator.clipboard.writeText((b as HTMLElement).dataset.copy || '');
+        const el = b as HTMLElement;
+        const t = el.textContent;
+        el.textContent = 'Copied ✓';
+        setTimeout(() => (el.textContent = t), 1500);
+      });
+    });
+  </script>
+</AppLayout>
